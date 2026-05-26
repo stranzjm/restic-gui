@@ -1,0 +1,3 @@
+/root/.cache
+/home/<user>/.cache
+/home/<user>/.local/share/Trash

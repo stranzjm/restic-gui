@@ -1,0 +1,2315 @@
+<!-- Formatting: npx prettier --write restic-gui.html -->
+<!-- Validierung: npx html-validate restic-gui.html -->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Restic GUI</title>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap');
+
+            :root {
+                --bg: #f4f6f9;
+                --bg2: #ffffff;
+                --bg3: #eef1f5;
+                --border: #dde2ea;
+                --accent: #2563eb;
+                --accent2: #059669;
+                --warn: #d97706;
+                --danger: #dc2626;
+                --text: #1e293b;
+                --text2: #64748b;
+                --mono: 'JetBrains Mono', monospace;
+                --sans: 'Inter', sans-serif;
+                --radius: 10px;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: var(--sans);
+                background: var(--bg);
+                color: var(--text);
+                min-height: 100vh;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+
+            .shell {
+                display: flex;
+                min-height: 100vh;
+            }
+
+            /* ── Sidebar ── */
+            .sidebar {
+                width: 230px;
+                background: var(--bg2);
+                border-right: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                flex-shrink: 0;
+                position: sticky;
+                top: 0;
+                height: 100vh;
+            }
+
+            .logo {
+                padding: 22px 20px 18px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .logo h1 {
+                font-size: 17px;
+                font-weight: 600;
+                color: var(--text);
+                letter-spacing: -0.3px;
+            }
+
+            .logo h1 span {
+                color: var(--accent);
+            }
+
+            .logo p {
+                font-size: 11px;
+                color: var(--text2);
+                margin-top: 2px;
+                font-family: var(--mono);
+            }
+
+            nav {
+                flex: 1;
+                padding: 12px 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .nav-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                color: var(--text2);
+                font-size: 13px;
+                font-weight: 400;
+                transition: all 0.15s;
+                border: none;
+                background: none;
+                width: 100%;
+                text-align: left;
+            }
+
+            .nav-item:hover {
+                background: var(--bg3);
+                color: var(--text);
+            }
+
+            .nav-item.active {
+                background: #eff6ff;
+                color: var(--accent);
+                font-weight: 500;
+            }
+
+            .nav-item .icon {
+                font-size: 15px;
+                width: 18px;
+                text-align: center;
+            }
+
+            .nav-section {
+                font-size: 10px;
+                font-family: var(--mono);
+                color: var(--text2);
+                padding: 12px 12px 4px;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            /* ── Main ── */
+            .main {
+                flex: 1;
+                padding: 32px 36px;
+                max-width: 860px;
+            }
+
+            .page {
+                display: none;
+            }
+
+            .page.active {
+                display: block;
+            }
+
+            .page-title {
+                font-size: 20px;
+                font-weight: 600;
+                margin-bottom: 4px;
+                letter-spacing: -0.3px;
+                color: var(--text);
+            }
+
+            .page-sub {
+                color: var(--text2);
+                font-size: 13px;
+                margin-bottom: 24px;
+            }
+
+            /* ── Cards ── */
+            .card {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 20px 24px;
+                margin-bottom: 16px;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            }
+
+            .card-title {
+                font-size: 11px;
+                font-weight: 500;
+                color: var(--text2);
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                margin-bottom: 14px;
+                font-family: var(--mono);
+            }
+
+            /* ── Form ── */
+            .field {
+                margin-bottom: 14px;
+            }
+
+            label {
+                display: block;
+                font-family: var(--sans);
+                font-size: 12px;
+                font-weight: 500;
+                color: var(--text2);
+                margin-bottom: 5px;
+                text-transform: none;
+                letter-spacing: 0;
+            }
+
+            input[type='text'],
+            input[type='password'],
+            textarea {
+                width: 100%;
+                background: var(--bg3);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                color: var(--text);
+                font-family: var(--mono);
+                font-size: 13px;
+                padding: 8px 12px;
+                outline: none;
+                transition:
+                    border-color 0.15s,
+                    box-shadow 0.15s;
+            }
+
+            input[type='text']:focus,
+            input[type='password']:focus,
+            textarea:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+                background: #fff;
+            }
+
+            textarea {
+                resize: vertical;
+                min-height: 100px;
+                line-height: 1.7;
+            }
+
+            /* ── Buttons ── */
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 8px 16px;
+                border-radius: 7px;
+                font-family: var(--sans);
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                border: none;
+                transition: all 0.15s;
+            }
+
+            .btn-primary {
+                background: var(--accent);
+                color: #fff;
+            }
+
+            .btn-primary:hover {
+                background: #1d4ed8;
+            }
+
+            .btn-success {
+                background: var(--accent2);
+                color: #fff;
+            }
+
+            .btn-success:hover {
+                background: #047857;
+            }
+
+            .btn-warn {
+                background: var(--warn);
+                color: #fff;
+            }
+
+            .btn-warn:hover {
+                background: #b45309;
+            }
+
+            .btn-danger {
+                background: var(--danger);
+                color: #fff;
+            }
+
+            .btn-danger:hover {
+                background: #b91c1c;
+            }
+
+            .btn-ghost {
+                background: var(--bg3);
+                color: var(--text);
+                border: 1px solid var(--border);
+            }
+
+            .btn-ghost:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+            .btn:disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+            }
+
+            .btn-row {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-top: 16px;
+            }
+
+            /* ── Fortschritt ── */
+            .progress-ring-wrap {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                margin-bottom: 12px;
+            }
+
+            .progress-ring {
+                width: 48px;
+                height: 48px;
+                flex-shrink: 0;
+                transform: rotate(-90deg);
+            }
+
+            .progress-ring circle {
+                fill: none;
+                stroke-width: 4;
+                stroke-linecap: round;
+            }
+
+            .progress-ring .track {
+                stroke: var(--border);
+            }
+
+            .progress-ring .fill {
+                stroke: var(--accent);
+                stroke-dasharray: 126;
+                stroke-dashoffset: 126;
+                transition: stroke-dashoffset 0.4s ease;
+            }
+
+            .progress-ring.spinning {
+                animation: ring-spin 1s linear infinite;
+            }
+
+            .progress-ring .fill.done {
+                stroke: var(--accent2);
+                stroke-dashoffset: 0;
+            }
+
+            .progress-ring .fill.error {
+                stroke: var(--danger);
+                stroke-dashoffset: 50;
+            }
+
+            @keyframes ring-spin {
+                from {
+                    transform: rotate(-90deg);
+                }
+
+                to {
+                    transform: rotate(270deg);
+                }
+            }
+
+            .progress-pct {
+                font-size: 18px;
+                font-weight: 600;
+                font-family: var(--mono);
+                color: var(--accent);
+                min-width: 48px;
+            }
+
+            .progress-log {
+                background: var(--bg3);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                padding: 12px 14px;
+                font-family: var(--mono);
+                font-size: 12px;
+                color: var(--text2);
+                max-height: 180px;
+                overflow-y: auto;
+                line-height: 1.8;
+                white-space: pre-wrap;
+                word-break: break-word;
+            }
+
+            .progress-stats {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+            }
+
+            .stat-item {
+                background: var(--bg3);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 10px 16px;
+                min-width: 110px;
+            }
+
+            .stat-label {
+                font-size: 11px;
+                color: var(--text2);
+                font-family: var(--mono);
+            }
+
+            .stat-value {
+                font-size: 17px;
+                font-weight: 600;
+                color: var(--accent);
+                font-family: var(--mono);
+                margin-top: 2px;
+            }
+
+            /* ── Badges ── */
+            .badge {
+                display: inline-block;
+                font-size: 12px;
+                font-family: var(--mono);
+                padding: 3px 10px;
+                border-radius: 5px;
+                font-weight: 500;
+                margin-bottom: 10px;
+            }
+
+            .badge-ok {
+                background: #d1fae5;
+                color: #065f46;
+            }
+
+            .badge-err {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .badge-warn {
+                background: #fef9c3;
+                color: #854d0e;
+            }
+
+            /* ── Alert ── */
+            .alert {
+                padding: 12px 16px;
+                border-radius: 7px;
+                font-size: 13px;
+                margin-top: 12px;
+                display: none;
+                font-family: var(--mono);
+                line-height: 1.7;
+                white-space: pre-wrap;
+                word-break: break-word;
+            }
+
+            .alert.visible {
+                display: block;
+            }
+
+            .alert-ok {
+                background: #f0fdf4;
+                border: 1px solid #bbf7d0;
+                color: #166534;
+            }
+
+            .alert-err {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #991b1b;
+            }
+
+            /* ── Snapshot-Tabelle ── */
+            .snap-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+            }
+
+            .snap-table th {
+                text-align: left;
+                padding: 8px 12px;
+                color: var(--text2);
+                font-family: var(--mono);
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                border-bottom: 1px solid var(--border);
+                background: var(--bg3);
+            }
+
+            .snap-table td {
+                padding: 10px 12px;
+                border-bottom: 1px solid var(--border);
+                font-family: var(--mono);
+                font-size: 12px;
+                vertical-align: middle;
+            }
+
+            .snap-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .snap-table tbody tr:hover td {
+                background: #f8fafc;
+            }
+
+            .snap-id {
+                color: var(--accent);
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+            .snap-id:hover {
+                text-decoration: underline;
+            }
+
+            .snap-tag {
+                display: inline-block;
+                background: #eff6ff;
+                color: var(--accent);
+                border-radius: 4px;
+                padding: 1px 7px;
+                font-size: 11px;
+                border: 1px solid #bfdbfe;
+            }
+
+            .empty-state {
+                text-align: center;
+                color: var(--text2);
+                padding: 40px 20px;
+                font-size: 13px;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 12px;
+                margin-top: 14px;
+            }
+
+            .pw-row {
+                display: flex;
+                gap: 10px;
+                align-items: flex-end;
+                margin-bottom: 16px;
+            }
+
+            .pw-row .field {
+                flex: 1;
+                margin: 0;
+            }
+
+            .pw-wrap {
+                position: relative;
+            }
+
+            .pw-wrap input {
+                padding-right: 38px;
+            }
+
+            .pw-toggle {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+                border: none;
+                cursor: pointer;
+                color: var(--text2);
+                font-size: 15px;
+                padding: 0;
+                line-height: 1;
+            }
+
+            .pw-toggle:hover {
+                color: var(--accent);
+            }
+
+            ::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: var(--bg3);
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: var(--border);
+                border-radius: 3px;
+            }
+
+            /* ── Command Bar ── */
+            .cmd-bar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: #1e293b;
+                font-family: var(--mono);
+                font-size: 12px;
+                padding: 6px 12px 6px 16px;
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                z-index: 500;
+                border-top: 2px solid #334155;
+            }
+
+            .cmd-bar-body {
+                flex: 1;
+                display: flex;
+                gap: 6px;
+                align-items: flex-start;
+                min-width: 0;
+            }
+
+            .cmd-bar-prefix {
+                color: #22d3ee;
+                font-weight: 600;
+                flex-shrink: 0;
+                padding-top: 1px;
+            }
+
+            .cmd-bar-text {
+                color: #e2e8f0;
+                white-space: pre-wrap;
+                word-break: break-all;
+                line-height: 1.6;
+                flex: 1;
+                min-width: 0;
+            }
+
+            .cmd-bar-label {
+                color: #475569;
+                font-size: 10px;
+                flex-shrink: 0;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                padding-top: 3px;
+            }
+
+            .cmd-bar-copy {
+                flex-shrink: 0;
+                background: none;
+                border: 1px solid #334155;
+                border-radius: 4px;
+                color: #64748b;
+                cursor: pointer;
+                font-size: 13px;
+                padding: 1px 7px;
+                font-family: var(--mono);
+                transition:
+                    color 0.15s,
+                    border-color 0.15s;
+                line-height: 1.6;
+            }
+
+            .cmd-bar-copy:hover {
+                color: #22d3ee;
+                border-color: #22d3ee;
+            }
+
+            .cmd-bar-copy.copied {
+                color: #22c55e;
+                border-color: #22c55e;
+            }
+
+            /* ── Browse-Dialog ── */
+            .browse-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.35);
+                z-index: 1100;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .browse-overlay.visible {
+                display: flex;
+            }
+
+            .browse-modal {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                width: 520px;
+                max-height: 80vh;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            }
+
+            .browse-header {
+                padding: 16px 20px;
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .browse-header-title {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--text);
+                flex: 1;
+            }
+
+            .browse-path {
+                padding: 8px 20px;
+                font-family: var(--mono);
+                font-size: 12px;
+                color: var(--text2);
+                background: var(--bg3);
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .browse-path input {
+                flex: 1;
+                background: none;
+                border: none;
+                font-family: var(--mono);
+                font-size: 12px;
+                color: var(--text);
+                outline: none;
+            }
+
+            .browse-list {
+                flex: 1;
+                overflow-y: auto;
+                padding: 6px 0;
+            }
+
+            .browse-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 7px 20px;
+                cursor: pointer;
+                font-size: 13px;
+                font-family: var(--mono);
+                color: var(--text);
+                transition: background 0.1s;
+            }
+
+            .browse-item:hover {
+                background: var(--bg3);
+            }
+
+            .browse-item.up {
+                color: var(--text2);
+            }
+
+            .browse-item.hidden {
+                color: var(--text2);
+            }
+
+            .browse-item .browse-icon {
+                font-size: 14px;
+            }
+
+            .browse-footer {
+                padding: 14px 20px;
+                border-top: 1px solid var(--border);
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+                align-items: center;
+            }
+
+            .browse-selected {
+                flex: 1;
+                font-size: 12px;
+                font-family: var(--mono);
+                color: var(--accent);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .browse-toggle {
+                font-size: 11px;
+                color: var(--text2);
+                cursor: pointer;
+                font-family: var(--mono);
+                background: none;
+                border: none;
+                padding: 0;
+            }
+
+            .browse-toggle:hover {
+                color: var(--accent);
+            }
+
+            /* ── Spinner ── */
+            .spinner-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(255, 255, 255, 0.6);
+                z-index: 900;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .spinner-overlay.visible {
+                display: flex;
+            }
+
+            .spinner {
+                width: 44px;
+                height: 44px;
+                border: 4px solid var(--border);
+                border-top-color: var(--accent);
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+            }
+
+            .spinner-label {
+                font-size: 13px;
+                color: var(--text2);
+                font-family: var(--mono);
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            /* ── Modal ── */
+            .modal-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.35);
+                z-index: 1000;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .modal-overlay.visible {
+                display: flex;
+            }
+
+            .modal {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 24px 28px;
+                min-width: 320px;
+                max-width: 440px;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            }
+
+            .modal-title {
+                font-size: 15px;
+                font-weight: 600;
+                margin-bottom: 10px;
+                color: var(--text);
+            }
+
+            .modal-msg {
+                font-size: 13px;
+                color: var(--text2);
+                margin-bottom: 20px;
+                line-height: 1.6;
+            }
+
+            .modal-btns {
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+            }
+
+            .btn-sm {
+                padding: 4px 10px;
+                font-size: 12px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="shell">
+            <!-- ── Sidebar ── -->
+            <aside class="sidebar">
+                <div class="logo">
+                    <h1>
+                        <span>restic</span>
+                        GUI
+                    </h1>
+                    <p>v1.0 · localhost</p>
+                </div>
+                <nav>
+                    <span class="nav-section">Backup</span>
+                    <button type="button" class="nav-item active" data-page="backup">
+                        <span class="icon">💾</span>
+                        Create Backup
+                    </button>
+                    <button type="button" class="nav-item" data-page="restore">
+                        <span class="icon">🔄</span>
+                        Restore
+                    </button>
+                    <span class="nav-section">Repository</span>
+                    <button type="button" class="nav-item" data-page="maintenance">
+                        <span class="icon">🔧</span>
+                        Maintenance
+                    </button>
+                    <button type="button" class="nav-item" data-page="init">
+                        <span class="icon">🗄️</span>
+                        Initialize
+                    </button>
+                    <span class="nav-section">Settings</span>
+                    <button type="button" class="nav-item" data-page="config">
+                        <span class="icon">⚙️</span>
+                        Configuration
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- ── Main ── -->
+            <main class="main">
+                <!-- ══ Backup ══ -->
+                <section class="page active" id="page-backup">
+                    <div class="page-title">Create Backup</div>
+                    <div class="page-sub">Creates a new snapshot in the repository.</div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>Repository Password</label>
+                            <div class="pw-wrap">
+                                <input type="password" id="backup-pw" placeholder="Enter repository password" autocomplete="current-password" />
+                                <button type="button" class="pw-toggle" onclick="togglePw('backup-pw', this)" title="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Tag (optional)</label>
+                            <input type="text" id="backup-tag" placeholder="e.g. weekly, pre-update …" />
+                        </div>
+                        <div class="option-row">
+                            <label class="chk-label">
+                                <input type="checkbox" id="backup-dry-chk" />
+                                Dry run (test only – no data is written)
+                            </label>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-ghost" id="backup-start-btn" onclick="startBackup()" disabled>▶ Start Backup</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Progress</div>
+                        <div id="backup-status-badge"></div>
+                        <div class="progress-ring-wrap">
+                            <div class="spinner" id="backup-spinner" style="display: none"></div>
+                            <div>
+                                <div class="progress-pct" id="backup-pct"></div>
+                                <div class="progress-stats" id="backup-stats"></div>
+                            </div>
+                        </div>
+                        <div class="progress-log" id="backup-log">Waiting for backup to start...</div>
+                    </div>
+                </section>
+
+                <!-- ══ Restore ══ -->
+                <section class="page" id="page-restore">
+                    <div class="page-title">Restore</div>
+                    <div class="page-sub">Restore files or directories from a snapshot.</div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>Repository Password</label>
+                            <div class="pw-wrap">
+                                <input type="password" id="restore-pw" placeholder="Enter repository password" autocomplete="current-password" />
+                                <button type="button" class="pw-toggle" onclick="togglePw('restore-pw', this)" title="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Snapshot ID (or "latest")</label>
+                            <input type="text" id="restore-snap" autocomplete="off" value="latest" placeholder="e.g. a1b2c3d4 or latest" />
+                        </div>
+                        <div class="field">
+                            <label>Target Directory</label>
+                            <div style="display: flex; gap: 8px; align-items: center">
+                                <input type="text" id="restore-target" autocomplete="off" value="/tmp/restic/restore" placeholder="e.g. /tmp/restic/restore or /" style="flex: 1" oninput="updateCompareToggle()" />
+                                <button class="btn btn-ghost btn-sm" type="button" onclick="browseOpen('restore-target', 'Choose Target Directory', 'set')">📁</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer">
+                                <input type="checkbox" id="restore-clear-chk" />
+                                Clear target directory before restore
+                            </label>
+                        </div>
+                        <div class="field">
+                            <label>Restore only this path (optional)</label>
+                            <input type="text" id="restore-include" autocomplete="new-password" oninput="updateCompareToggle()" />
+                        </div>
+                        <div class="field">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer">
+                                <input type="checkbox" id="restore-compare-chk" onchange="onCompareToggle()" disabled />
+                                Compare with original files
+                            </label>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-ghost" id="restore-start-btn" onclick="startRestore()" disabled>▶ Restore</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Progress</div>
+                        <div class="progress-ring-wrap">
+                            <div class="spinner" id="restore-spinner" style="display: none"></div>
+                            <div class="progress-pct" id="restore-pct"></div>
+                        </div>
+                        <div class="progress-log" id="restore-log">Waiting to start...</div>
+                        <div class="alert" id="restore-alert"></div>
+                    </div>
+
+                    <div class="card" id="restore-compare-card" style="display: none">
+                        <div class="card-title">Compare with Original Files</div>
+                        <div class="progress-ring-wrap">
+                            <div class="spinner" id="compare-spinner" style="display: none"></div>
+                        </div>
+                        <div class="progress-log" id="restore-compare-log"></div>
+                        <div class="alert" id="restore-compare-alert"></div>
+                    </div>
+                </section>
+
+                <!-- ══ Maintenance ══ -->
+                <section class="page" id="page-maintenance">
+                    <div class="page-title">Repository Maintenance</div>
+                    <div class="page-sub">Check integrity, free storage, show statistics.</div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>Repository Password</label>
+                            <div class="pw-wrap">
+                                <input type="password" id="maint-pw" placeholder="Enter repository password" autocomplete="current-password" />
+                                <button type="button" class="pw-toggle" onclick="togglePw('maint-pw', this)" title="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-ghost" id="maint-check-btn" onclick="repoCheck()" disabled>🔍 Check Integrity</button>
+                            <button type="button" class="btn btn-ghost" id="maint-prune-btn" onclick="repoPrune()" disabled>🧹 Prune</button>
+                            <button type="button" class="btn btn-ghost" id="maint-stats-btn" onclick="repoStats()" disabled>📊 Statistics</button>
+                            <button type="button" class="btn btn-ghost" id="maint-snaps-btn" onclick="maintSnapshots()" disabled>📋 Show Snapshots</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="maint-result-card" style="display: none">
+                        <div class="card-title" id="maint-result-title">Result</div>
+                        <div id="maint-stats-grid" class="stats-grid" style="display: none"></div>
+                        <div class="alert visible" id="maint-alert"></div>
+                    </div>
+
+                    <div class="card" id="maint-snap-card" style="display: none">
+                        <div class="card-title">Snapshots</div>
+                        <div id="maint-snap-list"></div>
+                        <div class="alert" id="maint-snap-alert"></div>
+                    </div>
+                </section>
+
+                <!-- ══ Init ══ -->
+                <section class="page" id="page-init">
+                    <div class="page-title">Initialize Repository</div>
+                    <div class="page-sub">Creates a new encrypted repository. Only needed once.</div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>Password</label>
+                            <div class="pw-wrap">
+                                <input type="password" id="init-pw" placeholder="New repository password" autocomplete="new-password" />
+                                <button type="button" class="pw-toggle" onclick="togglePw('init-pw', this)" title="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Repeat Password</label>
+                            <div class="pw-wrap">
+                                <input type="password" id="init-pw2" placeholder="Repeat password" autocomplete="new-password" />
+                                <button type="button" class="pw-toggle" onclick="togglePw('init-pw2', this)" title="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-ghost" id="init-repo-btn" onclick="initRepo()" disabled>🗄️ Create Repository</button>
+                        </div>
+                        <div class="alert" id="init-alert"></div>
+                    </div>
+                </section>
+
+                <!-- ══ Configuration ══ -->
+                <section class="page" id="page-config">
+                    <div class="page-title">Configuration</div>
+                    <div class="page-sub">SMB connection, repository path and backup directories.</div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>SMB Share</label>
+                            <input type="text" id="cfg-smb" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label>
+                                SMB Version
+                                <span style="font-weight: 400; font-size: 0.85em; color: var(--text-muted)">(optional, e.g. 1.0, 2.1, 3.0)</span>
+                            </label>
+                            <input type="text" id="cfg-smb-version" autocomplete="off" placeholder="auto" />
+                        </div>
+                        <div class="field">
+                            <label>SMB Username</label>
+                            <input type="text" id="cfg-smb-user" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label>SMB Password</label>
+                            <div class="pw-wrap">
+                                <input type="password" id="cfg-smb-pw" autocomplete="new-password" />
+                                <button type="button" class="pw-toggle" onclick="togglePw('cfg-smb-pw', this)" title="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Credentials File</label>
+                            <div style="display: flex; gap: 8px; align-items: center">
+                                <input type="text" id="cfg-cred" autocomplete="off" placeholder="~/.smbcredentials" style="flex: 1" />
+                                <button class="btn btn-ghost btn-sm" type="button" onclick="browseOpen('cfg-cred', 'Choose Credentials File', 'set')">📁</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Mount Point</label>
+                            <input type="text" id="cfg-mount" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label>Repository Path (relative to mount point)</label>
+                            <input type="text" id="cfg-repo" autocomplete="off" />
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>Directories to Include</label>
+                            <textarea id="cfg-includes"></textarea>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-ghost" onclick="browseOpen('cfg-includes', 'Include Directory')">📁 Add Directory</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label>Directories to Exclude</label>
+                            <textarea id="cfg-excludes"></textarea>
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-ghost" onclick="browseOpen('cfg-excludes', 'Exclude Directory')">📁 Add Directory</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-ghost" onclick="loadConfig()">↻ Load</button>
+                        <button type="button" class="btn btn-ghost" onclick="saveConfig()">💾 Save</button>
+                    </div>
+                    <div class="alert" id="cfg-alert"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ── Browse Dialog ── -->
+        <div class="browse-overlay" id="browse-overlay">
+            <div class="browse-modal">
+                <div class="browse-header">
+                    <span class="browse-header-title" id="browse-title">Choose Directory</span>
+                </div>
+                <div class="browse-path">
+                    📁
+                    <input type="text" id="browse-path-input" onkeydown="if (event.key === 'Enter') browseLoad(this.value);" />
+                </div>
+                <div class="browse-list" id="browse-list"></div>
+                <div class="browse-footer">
+                    <span class="browse-selected" id="browse-selected"></span>
+                    <button type="button" class="btn btn-ghost" onclick="browseClose()">Cancel</button>
+                    <button type="button" class="btn btn-ghost" onclick="browseSelect()">Select</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Command Bar ── -->
+        <div class="cmd-bar" id="cmd-bar">
+            <span class="cmd-bar-label">cmd</span>
+            <div class="cmd-bar-body">
+                <span class="cmd-bar-prefix">$</span>
+                <span class="cmd-bar-text" id="cmd-bar-text">–</span>
+            </div>
+            <button type="button" class="cmd-bar-copy" id="cmd-bar-copy" onclick="copyCmdBar()" title="Copy command">⎘</button>
+        </div>
+
+        <!-- ── Spinner ── -->
+        <div class="spinner-overlay" id="spinner-overlay">
+            <div class="spinner"></div>
+            <div class="spinner-label" id="spinner-label">Please wait...</div>
+        </div>
+
+        <!-- ── Sudo Password Dialog ── -->
+        <div class="modal-overlay" id="sudopw-overlay">
+            <div class="modal">
+                <div class="modal-title">System Password Required</div>
+                <div class="modal-msg">The sudo password has expired. Please enter your system password.</div>
+                <div class="field" style="margin: 16px 0 20px">
+                    <div class="pw-wrap">
+                        <input type="password" id="sudopw-input" placeholder="System password" autocomplete="current-password" />
+                        <button type="button" class="pw-toggle" onclick="togglePw('sudopw-input', this)" title="Show password">👁</button>
+                    </div>
+                </div>
+                <div class="modal-btns">
+                    <button type="button" class="btn btn-ghost" onclick="sudoPwCancel()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="sudoPwOk()">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Modal ── -->
+        <div class="modal-overlay" id="modal-overlay">
+            <div class="modal">
+                <div class="modal-title" id="modal-title">Notice</div>
+                <div class="modal-msg" id="modal-msg"></div>
+                <div class="modal-btns" id="modal-btns">
+                    <button type="button" class="btn btn-ghost" onclick="modalClose(true)">OK</button>
+                </div>
+            </div>
+        </div>
+        <script>
+            const API = window.location.origin;
+
+            // ── Command Bar ──
+            function updateCmdBar(cmd) {
+                document.getElementById('cmd-bar-text').textContent = cmd || '–';
+            }
+
+            function clearCmdBar() {
+                document.getElementById('cmd-bar-text').textContent = '–';
+            }
+
+            async function copyCmdBar() {
+                const text = document.getElementById('cmd-bar-text').textContent;
+                if (!text || text === '–') {
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const btn = document.getElementById('cmd-bar-copy');
+                    const orig = btn.textContent;
+                    btn.textContent = '✓';
+                    btn.classList.add('copied');
+                    setTimeout(() => {
+                        btn.textContent = orig;
+                        btn.classList.remove('copied');
+                    }, 1500);
+                } catch (_) {}
+            }
+
+            // Padding-bottom dynamisch an Command-Bar-Höhe anpassen
+            (function () {
+                const bar = document.getElementById('cmd-bar');
+                function syncPadding() {
+                    document.body.style.paddingBottom = bar.offsetHeight + 'px';
+                }
+                new ResizeObserver(syncPadding).observe(bar);
+                syncPadding();
+            })();
+
+            async function fetchLastCommand() {
+                try {
+                    const d = await fetch(API + '/api/last-command').then((r) => r.json());
+                    if (d.ok && d.cmd) {
+                        updateCmdBar(d.cmd);
+                    }
+                } catch (_) {}
+            }
+
+            // ── Spinner ──
+            function showSpinner(label = 'Please wait...') {
+                document.getElementById('spinner-label').textContent = label;
+                document.getElementById('spinner-overlay').classList.add('visible');
+            }
+            function hideSpinner() {
+                document.getElementById('spinner-overlay').classList.remove('visible');
+            }
+
+            // ── Browse-Dialog ──
+            let browseTargetId = '';
+            let browseCurrentDir = '/';
+            let browseCurrentSelected = '';
+            let browseMode = 'append';
+
+            async function browseOpen(targetId, title, mode = 'append') {
+                browseTargetId = targetId;
+                browseMode = mode;
+                browseCurrentSelected = '';
+                document.getElementById('browse-title').textContent = title;
+                document.getElementById('browse-selected').textContent = '';
+                document.getElementById('browse-overlay').classList.add('visible');
+                // Startverzeichnis: Home des aktuellen Benutzers oder /
+                const startDir = await fetch(API + '/api/homedir')
+                    .then((r) => r.json())
+                    .then((d) => d.dir)
+                    .catch(() => '/');
+                await browseLoad(startDir);
+            }
+
+            function browseClose() {
+                document.getElementById('browse-overlay').classList.remove('visible');
+            }
+
+            async function browseLoad(dir) {
+                browseCurrentDir = dir;
+                document.getElementById('browse-path-input').value = dir;
+                const list = document.getElementById('browse-list');
+                list.innerHTML = '<div class="empty-state">Lade...</div>';
+
+                try {
+                    const d = await post('/api/browse', { dir });
+                    if (!d.ok) {
+                        list.innerHTML = `<div class="empty-state">${d.msg}</div>`;
+                        return;
+                    }
+
+                    list.innerHTML = '';
+
+                    if (d.parent !== '') {
+                        const upEl = document.createElement('div');
+                        upEl.className = 'browse-item up';
+                        upEl.innerHTML = '<span class="browse-icon">⬆️</span> ..';
+                        upEl.addEventListener('click', () => browseLoad(d.parent));
+                        list.appendChild(upEl);
+                    }
+
+                    if (d.entries.length === 0) {
+                        const emptyEl = document.createElement('div');
+                        emptyEl.className = 'empty-state';
+                        emptyEl.style.padding = '12px 20px';
+                        emptyEl.textContent = 'No subdirectories';
+                        list.appendChild(emptyEl);
+                    } else {
+                        d.entries.forEach((e) => {
+                            const el = document.createElement('div');
+                            el.className = 'browse-item' + (e.hidden ? ' hidden' : '');
+                            const icon = document.createElement('span');
+                            icon.className = 'browse-icon';
+                            icon.textContent = '📁';
+                            el.appendChild(icon);
+                            el.appendChild(document.createTextNode(' ' + e.name));
+                            el.addEventListener('click', () => browseSelectItem(e.path, el));
+                            el.addEventListener('dblclick', () => browseLoad(e.path));
+                            list.appendChild(el);
+                        });
+                    }
+                } catch (err) {
+                    list.innerHTML = `<div class="empty-state">Error: ${err.message}</div>`;
+                }
+            }
+
+            function browseSelectItem(path, el) {
+                browseCurrentSelected = path;
+                document.getElementById('browse-selected').textContent = path;
+                document.querySelectorAll('.browse-item').forEach((i) => {
+                    i.style.background = '';
+                    i.style.borderLeft = '';
+                });
+                el.style.background = 'var(--bg3)';
+                el.style.borderLeft = '3px solid var(--accent)';
+            }
+
+            function browseSelect() {
+                if (!browseCurrentSelected) {
+                    browseCurrentSelected = browseCurrentDir;
+                }
+                if (browseMode === 'set') {
+                    document.getElementById(browseTargetId).value = browseCurrentSelected;
+                } else {
+                    const textarea = document.getElementById(browseTargetId);
+                    const current = textarea.value.trim();
+                    const lines = current ? current.split('\n') : [];
+                    if (!lines.includes(browseCurrentSelected)) {
+                        lines.push(browseCurrentSelected);
+                        textarea.value = lines.join('\n');
+                    }
+                }
+                browseCurrentSelected = '';
+                browseClose();
+            }
+
+            // ── Globales Passwort ──
+            let globalPassword = '';
+
+            let backupRunning = false;
+            let restoreRunning = false;
+
+            function updateButtonStates() {
+                const hasPw = !!globalPassword;
+                document.getElementById('backup-start-btn').disabled = !hasPw || restoreRunning;
+                document.getElementById('restore-start-btn').disabled = !hasPw || backupRunning;
+                ['maint-check-btn', 'maint-prune-btn', 'maint-stats-btn', 'maint-snaps-btn'].forEach((id) => {
+                    document.getElementById(id).disabled = !hasPw;
+                });
+                const pw1 = document.getElementById('init-pw').value;
+                const pw2 = document.getElementById('init-pw2').value;
+                document.getElementById('init-repo-btn').disabled = !(pw1 && pw2);
+            }
+
+            function syncPassword(sourceId) {
+                const val = document.getElementById(sourceId).value;
+                globalPassword = val;
+                ['backup-pw', 'restore-pw', 'maint-pw', 'init-pw'].forEach((id) => {
+                    if (id !== sourceId) {
+                        const el = document.getElementById(id);
+                        if (el) {
+                            el.value = val;
+                        }
+                    }
+                });
+                updateButtonStates();
+            }
+
+            // ── Modal ──
+            let modalResolve = null;
+
+            function modalAlert(msg, title = 'Restic GUI') {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-msg').textContent = msg;
+                document.getElementById('modal-btns').innerHTML = '<button class="btn btn-ghost" onclick="modalClose(true)">OK</button>';
+                document.getElementById('modal-overlay').classList.add('visible');
+                return new Promise((resolve) => {
+                    modalResolve = resolve;
+                });
+            }
+
+            function modalConfirm(msg, title = 'Restic GUI') {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-msg').textContent = msg;
+                document.getElementById('modal-btns').innerHTML =
+                    '<button class="btn btn-ghost" onclick="modalClose(false)">Cancel</button>' + '<button class="btn btn-ghost" onclick="modalClose(true)">OK</button>';
+                document.getElementById('modal-overlay').classList.add('visible');
+                return new Promise((resolve) => {
+                    modalResolve = resolve;
+                });
+            }
+
+            function modalClose(result) {
+                document.getElementById('modal-overlay').classList.remove('visible');
+                if (modalResolve) {
+                    modalResolve(result);
+                    modalResolve = null;
+                }
+            }
+
+            // ── Passwort anzeigen/verbergen ──
+            function togglePw(id, btn) {
+                const input = document.getElementById(id);
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    btn.textContent = '🙈';
+                    btn.title = 'Hide password';
+                } else {
+                    input.type = 'password';
+                    btn.textContent = '👁';
+                    btn.title = 'Show password';
+                }
+            }
+
+            // ── Navigation ──
+            function showPage(id) {
+                document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+                const page = document.getElementById('page-' + id);
+                if (page) {
+                    page.classList.add('active');
+                }
+                const btn = document.querySelector('.nav-item[data-page="' + id + '"]');
+                if (btn) {
+                    btn.classList.add('active');
+                }
+                if (id === 'config') {
+                    loadConfig();
+                }
+                // Gespeichertes Passwort in das Passwortfeld der neuen Seite eintragen
+                if (globalPassword) {
+                    const pwMap = {
+                        backup: 'backup-pw',
+                        restore: 'restore-pw',
+                        maintenance: 'maint-pw',
+                        init: 'init-pw',
+                    };
+                    const pwId = pwMap[id];
+                    if (pwId) {
+                        const el = document.getElementById(pwId);
+                        if (el) {
+                            el.value = globalPassword;
+                        }
+                    }
+                }
+                updateButtonStates();
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('.nav-item[data-page]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        showPage(this.dataset.page);
+                    });
+                });
+                // Passwort-Synchronisation
+                ['backup-pw', 'restore-pw', 'maint-pw'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('input', function () {
+                            syncPassword(id);
+                        });
+                    }
+                });
+                ['init-pw', 'init-pw2'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('input', updateButtonStates);
+                    }
+                });
+
+                // ESC schließt offene Dialoge
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        if (document.getElementById('sudopw-overlay').classList.contains('visible')) {
+                            sudoPwCancel();
+                        } else if (document.getElementById('browse-overlay').classList.contains('visible')) {
+                            browseClose();
+                        } else {
+                            modalClose(false);
+                        }
+                    }
+                });
+
+                // Enter im Sudo-Dialog bestätigt
+                document.getElementById('sudopw-input').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        sudoPwOk();
+                    }
+                });
+            });
+
+            // ── System-Passwort (sudo) ──
+            let systemPassword = '';
+            let sudoPwResolve = null;
+
+            function isSudoError(msg) {
+                if (!msg) {
+                    return false;
+                }
+                const m = msg.toLowerCase();
+                return m.includes('sudo') && (m.includes('passwort') || m.includes('password'));
+            }
+
+            function promptSudoPw() {
+                return new Promise((resolve) => {
+                    sudoPwResolve = resolve;
+                    const input = document.getElementById('sudopw-input');
+                    input.value = '';
+                    document.getElementById('sudopw-overlay').classList.add('visible');
+                    setTimeout(() => input.focus(), 50);
+                });
+            }
+
+            function sudoPwOk() {
+                const pw = document.getElementById('sudopw-input').value;
+                document.getElementById('sudopw-overlay').classList.remove('visible');
+                if (sudoPwResolve) {
+                    sudoPwResolve(pw || null);
+                    sudoPwResolve = null;
+                }
+            }
+
+            function sudoPwCancel() {
+                document.getElementById('sudopw-overlay').classList.remove('visible');
+                if (sudoPwResolve) {
+                    sudoPwResolve(null);
+                    sudoPwResolve = null;
+                }
+            }
+
+            async function withSudoRetry(fn) {
+                let result = await fn(systemPassword);
+                if (!result.ok && isSudoError(result.msg)) {
+                    const pw = await promptSudoPw();
+                    if (!pw) {
+                        return result;
+                    }
+                    systemPassword = pw;
+                    result = await fn(systemPassword);
+                }
+                return result;
+            }
+
+            // ── Hilfsfunktionen ──
+            function showAlert(id, msg, ok) {
+                const el = document.getElementById(id);
+                el.textContent = msg;
+                el.className = 'alert visible ' + (ok ? 'alert-ok' : 'alert-err');
+            }
+
+            function hideAlert(id) {
+                document.getElementById(id).className = 'alert';
+            }
+
+            async function post(path, data) {
+                const res = await fetch(API + path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(data),
+                });
+                if (!res.ok) {
+                    throw new Error('HTTP ' + res.status);
+                }
+                return res.json();
+            }
+
+            function fmtBytes(b) {
+                if (!b) {
+                    return '0 B';
+                }
+                const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+                let i = 0;
+                while (b >= 1024 && i < u.length - 1) {
+                    b /= 1024;
+                    i++;
+                }
+                return b.toFixed(1) + ' ' + u[i];
+            }
+
+            function fmtDate(iso) {
+                if (!iso) {
+                    return '-';
+                }
+                return new Date(iso).toLocaleString();
+            }
+
+            function escHtml(s) {
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function renderSnapshotTable(snaps, { onDelete, onUse } = {}) {
+                let html = '<table class="snap-table"><thead><tr>' + '<th>ID</th><th>Date</th><th>Tags</th><th>Paths</th><th>Host</th><th></th>' + '</tr></thead><tbody>';
+                snaps.forEach((s) => {
+                    const tags = (s.tags || []).map((t) => `<span class="snap-tag">${escHtml(t)}</span>`).join(' ');
+                    const paths = (s.paths || []).map((p) => escHtml(p)).join('<br>');
+                    const idHtml = onUse
+                        ? `<span class="snap-id" onclick="${escHtml(onUse)}('${escHtml(s.short_id)}')">${escHtml(s.short_id)}</span>`
+                        : `<span class="snap-id">${escHtml(s.short_id)}</span>`;
+                    html += `<tr>
+      <td>${idHtml}</td>
+      <td>${fmtDate(s.time)}</td>
+      <td>${tags || '-'}</td>
+      <td style="font-size:11px">${paths}</td>
+      <td>${escHtml(s.hostname || '-')}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="${escHtml(onDelete)}('${escHtml(s.short_id)}')">🗑</button></td>
+    </tr>`;
+                });
+                html += '</tbody></table>';
+                return html;
+            }
+
+            // ── Konfiguration ──
+            async function loadConfig() {
+                hideAlert('cfg-alert');
+                try {
+                    const res = await fetch(API + '/api/config/load');
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    const d = await res.json();
+                    document.getElementById('cfg-smb').value = d.smb_share || '';
+                    document.getElementById('cfg-smb-version').value = d.smb_version || '';
+                    document.getElementById('cfg-mount').value = d.mountpoint || '';
+                    document.getElementById('cfg-smb-user').value = d.smb_user || '';
+                    document.getElementById('cfg-smb-pw').value = d.smb_password || '';
+                    document.getElementById('cfg-cred').value = d.credentials || '';
+                    document.getElementById('cfg-repo').value = d.repo_path || '';
+                    document.getElementById('cfg-includes').value = (d.includes || '').replace(/\\n/g, '\n');
+                    document.getElementById('cfg-excludes').value = (d.excludes || '').replace(/\\n/g, '\n');
+                    showAlert('cfg-alert', 'Configuration loaded.', true);
+                } catch (e) {
+                    showAlert('cfg-alert', 'Load failed: ' + e.message, false);
+                }
+            }
+
+            async function saveConfig() {
+                hideAlert('cfg-alert');
+                try {
+                    const d = await withSudoRetry((sp) =>
+                        post('/api/config/save', {
+                            smb_share: document.getElementById('cfg-smb').value,
+                            smb_version: document.getElementById('cfg-smb-version').value,
+                            mountpoint: document.getElementById('cfg-mount').value,
+                            smb_user: document.getElementById('cfg-smb-user').value,
+                            smb_password: document.getElementById('cfg-smb-pw').value,
+                            credentials: document.getElementById('cfg-cred').value,
+                            repo_path: document.getElementById('cfg-repo').value,
+                            includes: document.getElementById('cfg-includes').value,
+                            excludes: document.getElementById('cfg-excludes').value,
+                            sudo_password: sp,
+                        })
+                    );
+                    showAlert('cfg-alert', d.msg, d.ok);
+                } catch (e) {
+                    showAlert('cfg-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            // ── Backup ──
+            let backupPolling = null;
+            let backupPollErrors = 0;
+
+            async function startBackup() {
+                const pw = document.getElementById('backup-pw').value;
+                const dryRun = document.getElementById('backup-dry-chk').checked ? '1' : '';
+                const tag = document.getElementById('backup-tag').value.trim();
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+
+                const logEl = document.getElementById('backup-log');
+                const spinner = document.getElementById('backup-spinner');
+                const pct = document.getElementById('backup-pct');
+                const stats = document.getElementById('backup-stats');
+                const badge = document.getElementById('backup-status-badge');
+
+                clearCmdBar();
+                logEl.textContent = dryRun ? 'Starting dry run...' : 'Starting backup...';
+                spinner.style.display = 'block';
+                pct.textContent = '…';
+                stats.innerHTML = '';
+                badge.innerHTML = dryRun ? '<span class="badge badge-warn">Dry run – no data written</span>' : '';
+                backupRunning = true;
+                updateButtonStates();
+
+                let startResp;
+                try {
+                    startResp = await post('/api/backup/start', {
+                        password: pw,
+                        dry_run: dryRun,
+                        tag,
+                        sudo_password: systemPassword,
+                    });
+                } catch (e) {
+                    logEl.textContent = 'Error starting: ' + e.message;
+                    spinner.style.display = 'none';
+                    backupRunning = false;
+                    updateButtonStates();
+                    return;
+                }
+                if (!startResp.ok) {
+                    logEl.textContent = startResp.msg || 'Error starting backup.';
+                    spinner.style.display = 'none';
+                    pct.textContent = '';
+                    backupRunning = false;
+                    updateButtonStates();
+                    return;
+                }
+
+                if (backupPolling) {
+                    clearInterval(backupPolling);
+                }
+                backupPollErrors = 0;
+                backupPolling = setInterval(pollBackup, 1200);
+            }
+
+            async function pollBackup() {
+                try {
+                    const res = await fetch(API + '/api/backup/progress');
+                    const d = await res.json();
+                    const lines = d.data.split('\n').filter(Boolean);
+
+                    const logEl = document.getElementById('backup-log');
+                    const spinner = document.getElementById('backup-spinner');
+                    const pct = document.getElementById('backup-pct');
+                    const stats = document.getElementById('backup-stats');
+                    const badge = document.getElementById('backup-status-badge');
+
+                    let logLines = [];
+                    let lastStatus = null; // last status message (progress)
+                    let lastSummary = null; // last summary message (final stats)
+                    let status = '';
+
+                    let sudoErrMsg = '';
+                    lines.forEach((line) => {
+                        if (line.startsWith('STATUS:')) {
+                            status = line.replace('STATUS:', '');
+                        } else if (line.startsWith('CMD:')) {
+                            updateCmdBar(line.replace('CMD:', '').replace(/\\n/g, '\n'));
+                        } else if (line.startsWith('ERROR:')) {
+                            const msg = line.replace('ERROR:', '');
+                            if (isSudoError(msg)) {
+                                sudoErrMsg = msg;
+                            } else {
+                                logLines.push('❌ ' + msg);
+                            }
+                        } else if (line.startsWith('DATA:')) {
+                            try {
+                                const j = JSON.parse(line.replace('DATA:', ''));
+                                if (j.message_type === 'status') {
+                                    lastStatus = j;
+                                } else if (j.message_type === 'summary') {
+                                    lastSummary = j;
+                                }
+                            } catch {
+                                logLines.push(line.replace('DATA:', ''));
+                            }
+                        }
+                    });
+
+                    if (sudoErrMsg) {
+                        clearInterval(backupPolling);
+                        backupPolling = null;
+                        spinner.style.display = 'none';
+                        badge.innerHTML = '<span class="badge badge-err">✗ System password required</span>';
+                        backupRunning = false;
+                        updateButtonStates();
+                        const pw = await promptSudoPw();
+                        if (pw) {
+                            systemPassword = pw;
+                            logEl.textContent = 'System password saved – please restart the backup.';
+                        }
+                        return;
+                    }
+
+                    if (lastSummary) {
+                        pct.textContent = '100%';
+                        stats.innerHTML = `
+        <div class="stat-item"><div class="stat-label">New files</div><div class="stat-value">${lastSummary.files_new || 0}</div></div>
+        <div class="stat-item"><div class="stat-label">Changed</div><div class="stat-value">${lastSummary.files_changed || 0}</div></div>
+        <div class="stat-item"><div class="stat-label">Unchanged</div><div class="stat-value">${lastSummary.files_unmodified || 0}</div></div>
+        <div class="stat-item"><div class="stat-label">Data added</div><div class="stat-value">${fmtBytes(lastSummary.data_added)}</div></div>
+      `;
+                    } else if (lastStatus) {
+                        const p = lastStatus.percent_done ? Math.round(lastStatus.percent_done * 100) : 0;
+                        pct.textContent = p + '%';
+                        stats.innerHTML = `
+        <div class="stat-item"><div class="stat-label">Files</div><div class="stat-value">${lastStatus.files_done || 0}</div></div>
+        <div class="stat-item"><div class="stat-label">Transferred</div><div class="stat-value">${fmtBytes(lastStatus.bytes_done)}</div></div>
+        <div class="stat-item"><div class="stat-label">Total</div><div class="stat-value">${fmtBytes(lastStatus.total_bytes)}</div></div>
+      `;
+                    }
+
+                    if (logLines.length > 0) {
+                        logEl.textContent = logLines.join('\n');
+                    }
+
+                    if (status === 'done') {
+                        clearInterval(backupPolling);
+                        backupPolling = null;
+                        spinner.style.display = 'none';
+                        pct.textContent = '100%';
+                        const isDry = document.getElementById('backup-dry-chk').checked;
+                        badge.innerHTML = isDry ? '<span class="badge badge-warn">✓ Dry run completed – no data written</span>' : '<span class="badge badge-ok">✓ Backup completed successfully</span>';
+                        logEl.textContent = isDry ? 'Dry run completed.' : 'Backup completed.';
+                        backupRunning = false;
+                        updateButtonStates();
+                    } else if (status === 'error') {
+                        clearInterval(backupPolling);
+                        backupPolling = null;
+                        spinner.style.display = 'none';
+                        pct.textContent = '';
+                        badge.innerHTML = '<span class="badge badge-err">✗ Backup failed</span>';
+                        backupRunning = false;
+                        updateButtonStates();
+                    } else if (status === 'running') {
+                        if (logLines.length === 0) {
+                            logEl.textContent = 'Backup running...';
+                        }
+                    } else if (status === 'mount') {
+                        logEl.textContent = 'Mounting SMB share...';
+                    }
+                } catch (e) {
+                    backupPollErrors++;
+                    if (backupPollErrors >= 5) {
+                        clearInterval(backupPolling);
+                        backupPolling = null;
+                        document.getElementById('backup-log').textContent = 'Connection error – polling stopped.';
+                        document.getElementById('backup-spinner').style.display = 'none';
+                        backupRunning = false;
+                        updateButtonStates();
+                    }
+                }
+            }
+
+            // ── Restore ──
+            let restorePolling = null;
+            let restorePollErrors = 0;
+            let restoreDone = false;
+
+            async function startRestore() {
+                const pw = document.getElementById('restore-pw').value;
+                const snap = document.getElementById('restore-snap').value;
+                const target = document.getElementById('restore-target').value;
+                const include = document.getElementById('restore-include').value;
+                const clearTarget = document.getElementById('restore-clear-chk').checked ? '1' : '';
+
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+                if (!target) {
+                    await modalAlert('Please enter a target directory.');
+                    return;
+                }
+
+                const logEl = document.getElementById('restore-log');
+                const spinner = document.getElementById('restore-spinner');
+                const pct = document.getElementById('restore-pct');
+                clearCmdBar();
+                logEl.textContent = 'Starting restore...';
+                spinner.style.display = 'block';
+                pct.textContent = '…';
+                hideAlert('restore-alert');
+                document.getElementById('restore-compare-card').style.display = 'none';
+                document.getElementById('restore-compare-log').textContent = '';
+                hideAlert('restore-compare-alert');
+                restoreRunning = true;
+                restoreDone = false;
+                updateButtonStates();
+
+                try {
+                    await post('/api/restore/start', {
+                        password: pw,
+                        snapshot_id: snap,
+                        target,
+                        include_path: include,
+                        clear_target: clearTarget,
+                        sudo_password: systemPassword,
+                    });
+                } catch (e) {
+                    logEl.textContent = 'Error: ' + e.message;
+                    spinner.style.display = 'none';
+                    restoreRunning = false;
+                    updateButtonStates();
+                    return;
+                }
+
+                if (restorePolling) {
+                    clearInterval(restorePolling);
+                }
+                restorePollErrors = 0;
+                restorePolling = setInterval(pollRestore, 1200);
+            }
+
+            async function pollRestore() {
+                try {
+                    const res = await fetch(API + '/api/restore/progress');
+                    const d = await res.json();
+                    const lines = d.data.split('\n').filter(Boolean);
+                    const logEl = document.getElementById('restore-log');
+                    const spinner = document.getElementById('restore-spinner');
+                    const pct = document.getElementById('restore-pct');
+
+                    let status = '';
+                    let logLines = [];
+
+                    let sudoErrMsg = '';
+                    lines.forEach((line) => {
+                        if (line.startsWith('STATUS:')) {
+                            status = line.replace('STATUS:', '');
+                        } else if (line.startsWith('CMD:')) {
+                            updateCmdBar(line.replace('CMD:', '').replace(/\\n/g, '\n'));
+                        } else if (line.startsWith('ERROR:')) {
+                            const msg = line.replace('ERROR:', '');
+                            if (isSudoError(msg)) {
+                                sudoErrMsg = msg;
+                            } else {
+                                logLines.push('❌ ' + msg);
+                            }
+                        } else if (line.startsWith('DATA:')) {
+                            const raw = line.replace('DATA:', '');
+                            try {
+                                const j = JSON.parse(raw);
+                                if (j.message_type === 'status') {
+                                    const pctVal = j.percent_done != null ? (j.percent_done * 100).toFixed(0) + '%' : '';
+                                    const files = j.total_files != null ? j.total_files + ' files' : '';
+                                    if (pctVal || files) {
+                                        logLines.push([pctVal, files].filter(Boolean).join(' – '));
+                                    }
+                                } else if (j.message_type === 'summary') {
+                                    logLines.push(`Restored: ${j.files_restored ?? 0} file(s), ${j.dirs_restored ?? 0} director(y/ies)`);
+                                } else if (j.message_type === 'error') {
+                                    logLines.push('❌ ' + (j.error?.message ?? JSON.stringify(j)));
+                                }
+                                // other message types silently ignored
+                            } catch (_) {
+                                logLines.push(raw); // non-JSON line (e.g. stderr text)
+                            }
+                        }
+                    });
+
+                    if (logLines.length) {
+                        logEl.textContent = logLines.slice(-5).join('\n');
+                    }
+
+                    if (sudoErrMsg) {
+                        clearInterval(restorePolling);
+                        restorePolling = null;
+                        spinner.style.display = 'none';
+                        showAlert('restore-alert', '✗ System password required', false);
+                        restoreRunning = false;
+                        updateButtonStates();
+                        const pw = await promptSudoPw();
+                        if (pw) {
+                            systemPassword = pw;
+                            showAlert('restore-alert', 'System password saved – please restart the restore.', true);
+                        }
+                        return;
+                    }
+
+                    if (status === 'done') {
+                        clearInterval(restorePolling);
+                        restorePolling = null;
+                        spinner.style.display = 'none';
+                        pct.textContent = '100%';
+                        showAlert('restore-alert', '✓ Restore completed.', true);
+                        restoreRunning = false;
+                        restoreDone = true;
+                        updateButtonStates();
+                        if (document.getElementById('restore-compare-chk').checked) {
+                            runCompare();
+                        }
+                    } else if (status === 'error') {
+                        clearInterval(restorePolling);
+                        restorePolling = null;
+                        spinner.style.display = 'none';
+                        pct.textContent = '';
+                        showAlert('restore-alert', '✗ Restore failed.', false);
+                        restoreRunning = false;
+                        updateButtonStates();
+                    } else if (status === 'mount') {
+                        logEl.textContent = 'Mounting SMB share...';
+                    }
+                } catch (e) {
+                    restorePollErrors++;
+                    if (restorePollErrors >= 5) {
+                        clearInterval(restorePolling);
+                        restorePolling = null;
+                        showAlert('restore-alert', 'Connection error – polling stopped.', false);
+                        document.getElementById('restore-spinner').style.display = 'none';
+                        restoreRunning = false;
+                        updateButtonStates();
+                    }
+                }
+            }
+
+            function updateCompareToggle() {
+                const target = document.getElementById('restore-target').value.trim();
+                const include = document.getElementById('restore-include').value.trim();
+                const chk = document.getElementById('restore-compare-chk');
+                const enabled = target !== '' && target !== '/' && include !== '';
+                chk.disabled = !enabled;
+                if (!enabled) {
+                    chk.checked = false;
+                    document.getElementById('restore-compare-card').style.display = 'none';
+                }
+            }
+
+            function onCompareToggle() {
+                const chk = document.getElementById('restore-compare-chk');
+                if (chk.checked) {
+                    if (restoreDone) {
+                        runCompare();
+                    }
+                } else {
+                    document.getElementById('restore-compare-card').style.display = 'none';
+                }
+            }
+
+            async function runCompare() {
+                const target = document.getElementById('restore-target').value.trim();
+                const include = document.getElementById('restore-include').value.trim();
+                const card = document.getElementById('restore-compare-card');
+                const logEl = document.getElementById('restore-compare-log');
+                const alertEl = document.getElementById('restore-compare-alert');
+                const spinner = document.getElementById('compare-spinner');
+
+                card.style.display = 'block';
+                spinner.style.display = 'block';
+                logEl.textContent = '';
+                alertEl.className = 'alert';
+                alertEl.textContent = '';
+
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/restore/compare', { target, include_path: include, sudo_password: sp }));
+                    spinner.style.display = 'none';
+                    if (!d.ok) {
+                        showAlert('restore-compare-alert', '✗ ' + d.msg, false);
+                        return;
+                    }
+                    const out = d.data.trim();
+                    logEl.textContent = out || '(no output)';
+                    if (d.identical) {
+                        showAlert('restore-compare-alert', '✓ Identical – no differences found.', true);
+                    } else {
+                        showAlert('restore-compare-alert', '✗ Differences found.', false);
+                    }
+                } catch (e) {
+                    spinner.style.display = 'none';
+                    showAlert('restore-compare-alert', '✗ Error: ' + e.message, false);
+                }
+            }
+
+            async function maintSnapshots(skipCmdBar = false) {
+                const pw = document.getElementById('maint-pw').value;
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+
+                document.getElementById('maint-result-card').style.display = 'none';
+                document.getElementById('maint-stats-grid').style.display = 'none';
+                document.getElementById('maint-stats-grid').innerHTML = '';
+                hideAlert('maint-alert');
+                const card = document.getElementById('maint-snap-card');
+                const list = document.getElementById('maint-snap-list');
+                card.style.display = 'block';
+                list.innerHTML = '<div class="empty-state">Loading snapshots...</div>';
+                hideAlert('maint-snap-alert');
+                if (!skipCmdBar) {
+                    clearCmdBar();
+                }
+                showSpinner('Loading snapshots...');
+
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/snapshots/list', { password: pw, sudo_password: sp }));
+                    hideSpinner();
+                    if (!skipCmdBar) {
+                        fetchLastCommand();
+                    }
+                    if (!d.ok) {
+                        showAlert('maint-snap-alert', d.msg, false);
+                        list.innerHTML = '';
+                        return;
+                    }
+
+                    const snaps = d.data;
+                    if (!snaps || snaps.length === 0) {
+                        list.innerHTML = '<div class="empty-state">No snapshots found.</div>';
+                        return;
+                    }
+
+                    list.innerHTML = renderSnapshotTable(snaps, {
+                        onDelete: 'maintDeleteSnapshot',
+                    });
+                } catch (e) {
+                    hideSpinner();
+                    showAlert('maint-snap-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            async function maintDeleteSnapshot(id) {
+                const pw = document.getElementById('maint-pw').value;
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+                if (!(await modalConfirm(`Really delete snapshot ${id}?`))) {
+                    return;
+                }
+                clearCmdBar();
+                showSpinner('Deleting snapshot...');
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/snapshots/delete', { password: pw, snapshot_id: id, sudo_password: sp }));
+                    hideSpinner();
+                    await fetchLastCommand();
+                    showAlert('maint-snap-alert', d.msg, d.ok);
+                    if (d.ok) {
+                        maintSnapshots(true);
+                    }
+                } catch (e) {
+                    hideSpinner();
+                    showAlert('maint-snap-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            // ── Maintenance ──
+            async function repoCheck() {
+                const pw = document.getElementById('maint-pw').value;
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+                document.getElementById('maint-snap-card').style.display = 'none';
+                document.getElementById('maint-snap-list').innerHTML = '';
+                hideAlert('maint-snap-alert');
+                document.getElementById('maint-result-card').style.display = 'block';
+                document.getElementById('maint-result-title').textContent = 'Integrity Check';
+                document.getElementById('maint-stats-grid').style.display = 'none';
+                document.getElementById('maint-stats-grid').innerHTML = '';
+                clearCmdBar();
+                showAlert('maint-alert', 'Check running...', true);
+                showSpinner('Checking integrity...');
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/repo/check', { password: pw, sudo_password: sp }));
+                    hideSpinner();
+                    fetchLastCommand();
+                    showAlert('maint-alert', d.msg.replace(/\\n/g, '\n'), d.ok);
+                } catch (e) {
+                    hideSpinner();
+                    showAlert('maint-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            async function repoPrune() {
+                const pw = document.getElementById('maint-pw').value;
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+                if (!(await modalConfirm('Really prune unused data from the repository?'))) {
+                    return;
+                }
+                document.getElementById('maint-snap-card').style.display = 'none';
+                document.getElementById('maint-snap-list').innerHTML = '';
+                hideAlert('maint-snap-alert');
+                document.getElementById('maint-result-card').style.display = 'block';
+                document.getElementById('maint-result-title').textContent = 'Prune';
+                document.getElementById('maint-stats-grid').style.display = 'none';
+                document.getElementById('maint-stats-grid').innerHTML = '';
+                clearCmdBar();
+                showAlert('maint-alert', 'Running...', true);
+                showSpinner('Pruning repository...');
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/repo/prune', { password: pw, sudo_password: sp }));
+                    hideSpinner();
+                    fetchLastCommand();
+                    showAlert('maint-alert', d.msg.replace(/\\n/g, '\n'), d.ok);
+                } catch (e) {
+                    hideSpinner();
+                    showAlert('maint-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            async function repoStats() {
+                const pw = document.getElementById('maint-pw').value;
+                if (!pw) {
+                    await modalAlert('Please enter the password.');
+                    return;
+                }
+                document.getElementById('maint-snap-card').style.display = 'none';
+                document.getElementById('maint-snap-list').innerHTML = '';
+                hideAlert('maint-snap-alert');
+                document.getElementById('maint-result-card').style.display = 'block';
+                document.getElementById('maint-result-title').textContent = 'Repository Statistics';
+                document.getElementById('maint-stats-grid').style.display = 'none';
+                document.getElementById('maint-stats-grid').innerHTML = '';
+                clearCmdBar();
+                showAlert('maint-alert', 'Loading statistics...', true);
+                showSpinner('Loading statistics...');
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/repo/stats', { password: pw, sudo_password: sp }));
+                    hideSpinner();
+                    fetchLastCommand();
+                    if (d.ok && d.data_raw) {
+                        const raw = d.data_raw;
+                        const restore = d.data_restore || {};
+                        const snapCount = d.snap_count || 0;
+                        document.getElementById('maint-stats-grid').style.display = 'grid';
+                        document.getElementById('maint-stats-grid').innerHTML = `
+        <div class="stat-item"><div class="stat-label">Snapshots</div><div class="stat-value">${snapCount}</div></div>
+        <div class="stat-item"><div class="stat-label">Repo size</div><div class="stat-value">${fmtBytes(raw.total_size)}</div></div>
+        <div class="stat-item"><div class="stat-label">Original size</div><div class="stat-value">${fmtBytes(restore.total_size)}</div></div>
+        <div class="stat-item"><div class="stat-label">Files</div><div class="stat-value">${restore.total_file_count || 0}</div></div>
+      `;
+                        document.getElementById('maint-alert').className = 'alert';
+                    } else {
+                        showAlert('maint-alert', d.msg, false);
+                    }
+                } catch (e) {
+                    hideSpinner();
+                    showAlert('maint-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            // ── Init ──
+            async function initRepo() {
+                const pw = document.getElementById('init-pw').value;
+                const pw2 = document.getElementById('init-pw2').value;
+                if (!pw) {
+                    showAlert('init-alert', 'Please enter the password.', false);
+                    return;
+                }
+                if (pw !== pw2) {
+                    showAlert('init-alert', 'Passwords do not match.', false);
+                    return;
+                }
+                if (!(await modalConfirm('Really initialize a new repository?'))) {
+                    return;
+                }
+                clearCmdBar();
+                showAlert('init-alert', 'Initializing...', true);
+                try {
+                    const d = await withSudoRetry((sp) => post('/api/repo/init', { password: pw, sudo_password: sp }));
+                    fetchLastCommand();
+                    showAlert('init-alert', d.msg.replace(/\\n/g, '\n'), d.ok);
+                } catch (e) {
+                    showAlert('init-alert', 'Error: ' + e.message, false);
+                }
+            }
+
+            // Initialisierung erfolgt in DOMContentLoaded
+
+            // ── Heartbeat: hält den Server am Leben; bei Tab-Schließen stoppt er automatisch ──
+            setInterval(() => {
+                fetch('/api/ping', { method: 'POST', keepalive: true }).catch(() => {});
+            }, 10000);
+        </script>
+    </body>
+</html>

@@ -1,0 +1,7 @@
+# Logs und temporäre Dateien
+*.log
+*.pid
+
+# Automatisch generierte Konfiguration (persönliche Einstellungen)
+restic-gui-server.conf
+*.smbcredentials
